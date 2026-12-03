@@ -1,0 +1,1303 @@
+openapi: 3.0.1
+info:
+  title: testonly public api
+  version: '241213'
+servers:
+  - url: /testonly_new
+paths:
+  /public/orders:
+    get:
+      tags:
+        - Order headers
+      parameters:
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              enum:
+                - total
+              type: string
+        - name: filter
+          in: query
+          description: 'A filter expression can be one of the mentioned conditions or a combination of those using logical operation (Not, And, Or, AndNot, OrNot), with and without parentesis.'
+          schema:
+            enum:
+              - name startWith 'keyword'
+              - anyText eq 'keyword'
+              - lastChangeDate monthIs '7' and lastChangeDate yearIs '2025'
+              - creationDate monthIs '7' and creationDate yearIs '2025'
+              - owner isCurrent
+            type: string
+        - name: sortBy
+          in: query
+          schema:
+            enum:
+              - id
+              - name
+              - creationDate
+              - lastChangeDate
+              - ownerEmail
+              - lastChangeUserEmail
+              - total
+            type: string
+        - name: sortDir
+          in: query
+          schema:
+            enum:
+              - asc
+              - desc
+            type: string
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+        - name: page
+          in: query
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            maximum: 1000
+            minimum: 1
+            type: integer
+            format: int32
+            default: 100
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Total-Count:
+              description: Result total count
+              schema:
+                type: integer
+                format: int32
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderHeaders'
+            application/headers+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderHeadersHeaders'
+            application/links+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderHeaders'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    post:
+      tags:
+        - Order headers
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHeaders'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+      responses:
+        '201':
+          description: Created
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    put:
+      tags:
+        - Order headers
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHeaders'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHeaders'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+    patch:
+      tags:
+        - Order headers
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHeaders'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHeaders'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+    delete:
+      tags:
+        - Order headers
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int32
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/public/orders/{id}':
+    get:
+      tags:
+        - Order headers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              enum:
+                - total
+              type: string
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderHeaders'
+            application/headers+json:
+              schema:
+                $ref: '#/components/schemas/OrderHeadersHeaders'
+            application/links+json:
+              schema:
+                $ref: '#/components/schemas/OrderHeaders'
+        '304':
+          description: Not Modified
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    put:
+      tags:
+        - Order headers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    patch:
+      tags:
+        - Order headers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/OrderHeaders'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    delete:
+      tags:
+        - Order headers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /public/strains:
+    get:
+      tags:
+        - Strains
+      parameters:
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              enum:
+                - linkToSuggestions
+                - temperature
+                - collectionDate
+              type: string
+        - name: filter
+          in: query
+          description: 'A filter expression can be one of the mentioned conditions or a combination of those using logical operation (Not, And, Or, AndNot, OrNot), with and without parentesis.'
+          schema:
+            enum:
+              - name startWith 'keyword'
+              - anyText eq 'keyword'
+              - lastChangeDate monthIs '7' and lastChangeDate yearIs '2025'
+              - creationDate monthIs '7' and creationDate yearIs '2025'
+              - owner isCurrent
+            type: string
+        - name: sortBy
+          in: query
+          schema:
+            enum:
+              - id
+              - name
+              - creationDate
+              - lastChangeDate
+              - ownerEmail
+              - lastChangeUserEmail
+              - temperature
+              - collectionDate
+            type: string
+        - name: sortDir
+          in: query
+          schema:
+            enum:
+              - asc
+              - desc
+            type: string
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+        - name: page
+          in: query
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+            format: int32
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            maximum: 1000
+            minimum: 1
+            type: integer
+            format: int32
+            default: 100
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Total-Count:
+              description: Result total count
+              schema:
+                type: integer
+                format: int32
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Strains'
+            application/headers+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StrainsHeaders'
+            application/links+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StrainsDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    post:
+      tags:
+        - Strains
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Strains'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Strains'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/StrainsDetails'
+      responses:
+        '201':
+          description: Created
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    put:
+      tags:
+        - Strains
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Strains'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Strains'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+    patch:
+      tags:
+        - Strains
+      parameters:
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Strains'
+          application/bulk+json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Strains'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+    delete:
+      tags:
+        - Strains
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int32
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/public/strains/{id}':
+    get:
+      tags:
+        - Strains
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              enum:
+                - linkToSuggestions
+                - temperature
+                - collectionDate
+              type: string
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Strains'
+            application/headers+json:
+              schema:
+                $ref: '#/components/schemas/StrainsHeaders'
+            application/links+json:
+              schema:
+                $ref: '#/components/schemas/StrainsDetails'
+        '304':
+          description: Not Modified
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    put:
+      tags:
+        - Strains
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Strains'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/StrainsDetails'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    patch:
+      tags:
+        - Strains
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: dateFormat
+          in: query
+          schema:
+            enum:
+              - eu
+              - us
+              - universal
+            type: string
+            nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Strains'
+          application/links+json:
+            schema:
+              $ref: '#/components/schemas/StrainsDetails'
+        required: true
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '401':
+          description: Unauthorized
+    delete:
+      tags:
+        - Strains
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Change-Id:
+              description: Identifier of the latest modification in the history
+              schema:
+                type: integer
+                format: int64
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    OrderHeaders:
+      title: OrderHeaders
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+        total:
+          title: a different name for total price
+          type: number
+          description: '**Display name**: a different name for total price <br />Total price'
+          format: 'D: Continuous data, single value'
+          nullable: true
+      description: Order headers table
+    OrderHeadersHeaders:
+      title: OrderHeadersHeaders
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+      description: Order headers table
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        status:
+          type: integer
+          format: int32
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+        instance:
+          type: string
+          nullable: true
+      additionalProperties: { }
+    Strains:
+      title: Strains
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+        linkToSuggestions:
+          title: Link to suggestions
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: '**Display name**: Link to suggestions <br />'
+          format: 'RLink: Link to one or more records'
+        temperature:
+          title: Temperature Celcius
+          type: number
+          description: '**Display name**: Temperature Celcius <br />'
+          format: 'D: Continuous data, single value'
+          nullable: true
+        collectionDate:
+          title: Collection date
+          type: string
+          description: '**Display name**: Collection date <br />'
+          format: 'H: DateTime'
+          nullable: true
+      description: ''
+    StrainsDetails:
+      title: StrainsDetails
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+        linkToSuggestions:
+          title: Link to suggestions
+          type: array
+          items:
+            $ref: '#/components/schemas/Table86Rlink1000376'
+          description: '**Display name**: Link to suggestions <br />'
+          format: 'RLink: Link to one or more records'
+        temperature:
+          title: Temperature Celcius
+          type: number
+          description: '**Display name**: Temperature Celcius <br />'
+          format: 'D: Continuous data, single value'
+          nullable: true
+        collectionDate:
+          title: Collection date
+          type: string
+          description: '**Display name**: Collection date <br />'
+          format: 'H: DateTime'
+          nullable: true
+      description: ''
+    StrainsHeaders:
+      title: StrainsHeaders
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+      description: ''
+    Table86Rlink1000376:
+      title: Table86Rlink1000376
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          readOnly: true
+        name:
+          title: Name
+          type: string
+          nullable: true
+        version:
+          type: integer
+          format: int64
+        creationDate:
+          type: string
+          format: 'H: DateTime'
+          readOnly: true
+        lastChangeDate:
+          type: string
+          format: 'H: DateTime'
+          nullable: true
+          readOnly: true
+        ownerEmail:
+          type: string
+          format: email
+          readOnly: true
+        lastChangeUserEmail:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        details:
+          type: string
+          nullable: true
+        locked:
+          type: boolean
+          readOnly: true
+        price:
+          title: Price
+          type: number
+          description: '**Display name**: Price <br />'
+          format: 'D: Continuous data, single value'
+          nullable: true
+      description: ''
+  securitySchemes:
+    User:
+      type: oauth2
+      description: To allow a client to gain access to the api by sending username and password in conjunction with its client ID and secret in order to get an access token based on the identified user rights.
+      flows:
+        password:
+          tokenUrl: connect/token
+          refreshUrl: connect/token
+          scopes:
+            public: public
+    Client:
+      type: oauth2
+      description: To allow a client to gain access to the api by sending its client ID and secret to the token service in order to get an access token.
+      flows:
+        clientCredentials:
+          tokenUrl: connect/token
+          refreshUrl: connect/token
+          scopes:
+            public: public
+security:
+  - User:
+      - public
+  - Client:
+      - public

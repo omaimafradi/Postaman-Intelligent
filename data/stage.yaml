@@ -1,0 +1,66 @@
+openapi: 3.0.0
+info:
+  title: API Clients
+  version: 1.0.0
+  description: API pour gérer les clients
+paths:
+  /clients:
+    get:
+      summary: Récupérer tous les clients
+      responses:
+        '200':
+          description: Liste des clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    idclient:
+                      type: integer
+                    nom:
+                      type: string
+                    prenom:
+                      type: string
+                    email:
+                      type: string
+    post:
+      summary: Créer un nouveau client
+      parameters:
+        - name: idclient
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: nom
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: prenom
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Client créé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  idclient:
+                    type: integer
+                  nom:
+                    type: string
+                  prenom:
+                    type: string
+                  email:
+                    type: string
